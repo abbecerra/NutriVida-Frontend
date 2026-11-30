@@ -1,98 +1,129 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import api from "../services/api.js";
-import { usuarios as usuariosPrueba } from "../data/usuarios.js";
 
 const AuthContext = createContext(null);
-
 const CLAVE_STORAGE = "nutrivida-sesion";
 
 function leerSesionGuardada() {
     try {
-        const guardado = localStorage.getItem(CLAVE_STORAGE);
-        return guardado ? JSON.parse(guardado) : null;
+        const sesion = JSON.parse(
+            localStorage.getItem(CLAVE_STORAGE)
+        );
+
+        return sesion?.token && sesion?.usuario
+            ? sesion
+            : null;
     } catch {
         return null;
     }
 }
 
 export function AuthProvider({ children }) {
-    const [sesion, setSesion] = useState(leerSesionGuardada);
+    const [sesion, setSesion] = useState(null);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState("");
+
     const usuario = sesion?.usuario ?? null;
 
     function guardarSesion(datosSesion) {
+        localStorage.setItem(
+            CLAVE_STORAGE,
+            JSON.stringify(datosSesion)
+        );
         setSesion(datosSesion);
-        localStorage.setItem(CLAVE_STORAGE, JSON.stringify(datosSesion));
+    }
+
+    function cerrarSesion() {
+        localStorage.removeItem(CLAVE_STORAGE);
+        setSesion(null);
+        setError("");
     }
 
     useEffect(() => {
         let activo = true;
 
         async function verificarPerfil() {
-            if (!sesion?.token) return;
+            const guardada = leerSesionGuardada();
+
             try {
+                if (!guardada) {
+                    localStorage.removeItem(CLAVE_STORAGE);
+                    return;
+                }
+
                 const { data } = await api.get("/auth/perfil");
                 const perfil = data?.usuario ?? data;
-                if (activo && perfil && (perfil.correo || perfil.nombre)) {
-                    guardarSesion({ ...sesion, usuario: { ...sesion.usuario, ...perfil } });
+
+                if (!perfil?.id || !perfil?.rol) {
+                    throw new Error("Perfil inválido");
+                }
+
+                if (activo) {
+                    guardarSesion({
+                        token: guardada.token,
+                        usuario: perfil,
+                    });
                 }
             } catch {
-                // Conservar sesion local si falla la verificacion
+                if (activo) {
+                    cerrarSesion();
+                }
+            } finally {
+                if (activo) {
+                    setCargando(false);
+                }
             }
         }
 
         verificarPerfil();
+
         return () => {
             activo = false;
         };
     }, []);
 
     async function iniciarSesion(correo, clave) {
-        const correoLimpio = correo.trim().toLowerCase();
+        setError("");
 
         try {
             const { data } = await api.post("/auth/login", {
-                correo: correoLimpio,
+                correo: correo.trim().toLowerCase(),
                 password: clave,
                 clave,
             });
 
-            const token = data?.token ?? null;
-            const datosUsuario = data?.usuario ?? {
-                id: data?.id,
-                nombre: data?.nombre,
-                correo: data?.correo ?? correoLimpio,
-                rol: data?.rol,
-            };
-
-            if (datosUsuario && (datosUsuario.correo || token)) {
-                guardarSesion({ token, usuario: datosUsuario });
-                return true;
+            if (!data?.token || !data?.usuario?.id) {
+                throw new Error("Respuesta de autenticación inválida");
             }
-        } catch {
-            // Respaldo local para pruebas sin backend levantado
-        }
 
-        const encontrado = usuariosPrueba.find(
-            (u) => u.correo === correoLimpio && u.clave === clave
-        );
+            guardarSesion({
+                token: data.token,
+                usuario: data.usuario,
+            });
 
-        if (!encontrado) {
+            return true;
+        } catch (err) {
+            cerrarSesion();
+
+            setError(
+                err.response?.data?.mensaje ||
+                "No fue posible iniciar sesión."
+            );
+
             return false;
         }
-
-        const { clave: _omitida, ...datosUsuario } = encontrado;
-        guardarSesion({ token: null, usuario: datosUsuario });
-        return true;
-    }
-
-    function cerrarSesion() {
-        setSesion(null);
-        localStorage.removeItem(CLAVE_STORAGE);
     }
 
     return (
         <AuthContext.Provider
-            value={{ usuario, token: sesion?.token ?? null, iniciarSesion, cerrarSesion }}
+            value={{
+                usuario,
+                token: sesion?.token ?? null,
+                iniciarSesion,
+                cerrarSesion,
+                cargando,
+                error,
+            }}
         >
             {children}
         </AuthContext.Provider>
@@ -101,4 +132,4 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
     return useContext(AuthContext);
-} 
+}

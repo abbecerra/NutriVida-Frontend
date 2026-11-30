@@ -1,14 +1,19 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 
-// Template: "portero" de las páginas privadas.
-// Si no hay sesión iniciada, manda al login y recuerda a qué página quería entrar.
-function RutaProtegida({ children }) {
-    const { usuario } = useAuth();
-    const ubicacion = useLocation();
+function RutaProtegida({ children, roles }) {
+    const { usuario, token, cargando } = useAuth();
 
-    if (!usuario) {
-        return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
+    if (cargando) {
+        return <p>Verificando sesión...</p>;
+    }
+
+    if (!usuario || !token) {
+        return <Navigate to="/login" replace />;
+    }
+
+    if (roles && !roles.includes(usuario.rol)) {
+        return <Navigate to="/panel" replace />;
     }
 
     return children;

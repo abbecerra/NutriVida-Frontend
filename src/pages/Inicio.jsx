@@ -1,9 +1,13 @@
 import Boton from "../components/atoms/Boton.jsx";
 import Tarjeta from "../components/molecules/Tarjeta.jsx";
 import SeccionCta from "../components/organisms/SeccionCta.jsx";
-import { serviciosDestacados } from "../data/servicios.js";
+import { useServicios } from "../context/ServiciosContext.jsx";
+
 
 function Inicio() {
+    const { servicios, cargando, error } = useServicios();
+    const serviciosDestacados = servicios.slice(0, 3);
+
     return (
         <>
             {/* Presentación principal */}
@@ -35,6 +39,8 @@ function Inicio() {
             {/* Servicios destacados: se generan recorriendo el arreglo con map() */}
             <section>
                 <h2>Nuestros servicios</h2>
+                {cargando && <p>Cargando servicios...</p>}
+                {error && <p role="alert">{error}</p>}
                 {serviciosDestacados.map((servicio) => (
                     <Tarjeta
                         key={servicio.id}

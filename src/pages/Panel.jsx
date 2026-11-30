@@ -1,3 +1,8 @@
+import Reportes from "../components/organisms/Reportes.jsx";
+import ModuloClinico from "../components/organisms/ModuloClinico.jsx";
+import EditarPerfil from "../components/organisms/EditarPerfil.jsx";
+import GestionCatalogo from "../components/organisms/GestionCatalogo.jsx";
+import GestionCitas from "../components/organisms/GestionCitas.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import GestionUsuarios from "../components/organisms/GestionUsuarios.jsx";
 
@@ -9,18 +14,43 @@ function Panel() {
             <section>
                 <h1>Hola, {usuario.nombre}</h1>
                 <p>
-                    Iniciaste sesión como <strong>{usuario.rol}</strong> ({usuario.correo}).
+                    Iniciaste sesión como
+                    {" "}<strong>{usuario.rol}</strong>.
                 </p>
+                <p>{usuario.correo}</p>
             </section>
 
-            <section>
-                <h2>Horas agendadas</h2>
-                <p>Todavía no hay horas registradas en el sistema.</p>
-            </section>
+            
+            <EditarPerfil />
+            <GestionCitas />
+            {["Administrador", "Nutricionista"].includes(usuario.rol) &&
+                <Reportes />}
+            {["Paciente", "Nutricionista"].includes(usuario.rol) &&
+                <ModuloClinico />}
 
-            <GestionUsuarios />
+            {usuario.rol === "Administrador" && (
+                <section>
+                    <h2>Panel de administración</h2>
+                    <GestionUsuarios />
+                    <GestionCatalogo />
+                </section>
+            )}
+
+            {usuario.rol === "Nutricionista" && (
+                <section>
+                    <h2>Panel del nutricionista</h2>
+                    <p>Consulta y administra tu agenda profesional.</p>
+                </section>
+            )}
+
+            {usuario.rol === "Paciente" && (
+                <section>
+                    <h2>Panel del paciente</h2>
+                    <p>Consulta tus citas y seguimiento nutricional.</p>
+                </section>
+            )}
         </>
     );
 }
 
-export default Panel; 
+export default Panel;

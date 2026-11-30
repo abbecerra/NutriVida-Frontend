@@ -1,113 +1,179 @@
-import { useState } from "react";
-import CampoFormulario from "../molecules/CampoFormulario.jsx";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { useServicios } from "../../context/ServiciosContext.jsx";
+import * as citas from "../../services/citaService.js";
 import Boton from "../atoms/Boton.jsx";
-import { equipo } from "../../data/equipo.js";
-import {
-    validarRequerido,
-    validarCorreo,
-    validarTelefono,
-    validarLargoMinimo,
-    sinErrores,
-} from "../../utils/validaciones.js";
 
-// Valores iniciales del formulario (se usan también para "Limpiar")
-const formularioVacio = {
-    nombre: "",
-    correo: "",
-    telefono: "",
-    nutricionista: "",
-    fecha: "",
-    motivo: "",
-};
-
-// Fecha de hoy en formato AAAA-MM-DD (para no permitir fechas pasadas)
-function fechaHoy() {
-    const hoy = new Date();
-    const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-    const dia = String(hoy.getDate()).padStart(2, "0");
-    return `${hoy.getFullYear()}-${mes}-${dia}`;
+function fechaChile() {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Santiago",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(new Date());
 }
 
-// Organismo: formulario completo para solicitar una hora.
 function FormAgenda() {
-    const [formulario, setFormulario] = useState(formularioVacio);
-    const [errores, setErrores] = useState({});
-    const [mensaje, setMensaje] = useState({ texto: "", exito: false });
+    const { usuario, cargando: verificando } = useAuth();
+    const { servicios, cargando: cargandoCatalogo, error: errorCatalogo } = useServicios();
+    const [params] = useSearchParams();
 
-    // Un solo manejador para todos los campos: usa el "name" del input
-    function manejarCambio(evento) {
-        const { name, value } = evento.target;
-        setFormulario({ ...formulario, [name]: value });
-    }
+    const [profesionales, setProfesionales] = useState([]);
+    const [horarios, setHorarios] = useState([]);
+    const [profesional, setProfesional] = useState("");
+    const [servicio, setServicio] = useState(params.get("servicio") || "");
+    const [fecha, setFecha] = useState("");
+    const [hora, setHora] = useState("");
+    const [motivo, setMotivo] = useState("");
+    const [mensaje, setMensaje] = useState("");
+    const [error, setError] = useState("");
+    const [enviando, setEnviando] = useState(false);
+    const [cargandoHoras, setCargandoHoras] = useState(false);
+    const [comprobante, setComprobante] = useState(null);
 
-    function validar(datos) {
-        let errorFecha = validarRequerido(datos.fecha, "Selecciona una fecha.");
-        if (!errorFecha && datos.fecha < fechaHoy()) {
-            errorFecha = "La fecha no puede ser anterior a hoy.";
+    useEffect(() => {
+        citas.listarNutricionistas()
+            .then(setProfesionales)
+            .catch(() => setError("No se pudieron cargar los profesionales."));
+    }, []);
+
+    useEffect(() => {
+        let activo = true;
+        setHora("");
+        setHorarios([]);
+        setCargandoHoras(false);
+
+        if (profesional && fecha) {
+            setCargandoHoras(true);
+
+            citas.listarHorarios(profesional, fecha)
+                .then(data => {
+                    if (activo) setHorarios(data);
+                })
+                .catch(() => {
+                    if (activo) setError("Error al consultar horarios.");
+                })
+                .finally(() => {
+                    if (activo) setCargandoHoras(false);
+                });
         }
 
-        return {
-            nombre: validarRequerido(datos.nombre, "Ingresa tu nombre completo."),
-            correo: validarCorreo(datos.correo),
-            telefono: validarTelefono(datos.telefono),
-            nutricionista: validarRequerido(datos.nutricionista, "Selecciona un profesional."),
-            fecha: errorFecha,
-            motivo: validarLargoMinimo(datos.motivo, 10, "Cuéntanos un poco más (mínimo 10 caracteres)."),
-        };
-    }
+        return () => { activo = false; };
+    }, [profesional, fecha]);
 
-    function manejarEnvio(evento) {
-        evento.preventDefault();
-        const nuevosErrores = validar(formulario);
-        setErrores(nuevosErrores);
+    async function reservar(e) {
+        e.preventDefault();
+        if (enviando) return;
 
-        if (sinErrores(nuevosErrores)) {
-            setMensaje({ texto: "¡Solicitud enviada! Te contactaremos para confirmar tu hora.", exito: true });
-            setFormulario(formularioVacio);
-        } else {
-            setMensaje({ texto: "Revisa los campos marcados en rojo.", exito: false });
+        setError("");
+        setMensaje("");
+        setComprobante(null);
+
+        if (!profesional || !servicio || !fecha || !hora ||
+            fecha < fechaChile() || motivo.trim().length < 10) {
+            setError("Completa todos los campos. El motivo debe tener al menos 10 caracteres.");
+            return;
+        }
+
+        setEnviando(true);
+
+        try {
+            const cita = await citas.crearCita({
+                nutricionista_id: Number(profesional),
+                servicio_id: Number(servicio),
+                fecha_hora: `${fecha}T${hora}:00`,
+                observaciones: motivo.trim()
+            });
+
+            setComprobante(cita);
+            setMensaje("Reserva registrada correctamente.");
+            setHorarios(actuales => actuales.filter(h => h !== hora));
+            setHora("");
+            setMotivo("");
+        } catch (err) {
+            setError(err.response?.data?.mensaje || "No se pudo realizar la reserva.");
+
+            if (err.response?.status === 409) {
+                setHorarios(actuales => actuales.filter(h => h !== hora));
+                setHora("");
+            }
+        } finally {
+            setEnviando(false);
         }
     }
 
-    function manejarLimpiar() {
-        setFormulario(formularioVacio);
-        setErrores({});
-        setMensaje({ texto: "", exito: false });
+    if (verificando) return <p>Verificando sesión...</p>;
+
+    if (!usuario) {
+        return (
+            <section>
+                <p>Inicia sesión para reservar una consulta.</p>
+                <Boton to="/login">Iniciar sesión</Boton>
+            </section>
+        );
     }
 
-    // Opciones del select generadas desde los datos del equipo
-    const opcionesNutricionista = [
-        { valor: "", texto: "Selecciona un profesional" },
-        ...equipo.map((persona) => ({ valor: persona.id, texto: persona.nombre })),
-    ];
+    if (usuario.rol !== "Paciente") {
+        return <p>Las reservas están disponibles para pacientes.</p>;
+    }
 
     return (
-        <form id="form-agenda" onSubmit={manejarEnvio} noValidate>
-            <p id="confirmacion-agenda" role="status" className={mensaje.exito ? "exito" : "fallo"}>
-                {mensaje.texto}
-            </p>
+        <form onSubmit={reservar}>
+            {error && <p role="alert">{error}</p>}
+            {errorCatalogo && <p role="alert">{errorCatalogo}</p>}
+            {mensaje && <p role="status">{mensaje}</p>}
 
-            <CampoFormulario id="nombre" etiqueta="Nombre completo"
-                valor={formulario.nombre} error={errores.nombre} onChange={manejarCambio} />
+            <label htmlFor="profesional">Nutricionista</label>
+            <select id="profesional" required value={profesional}
+                onChange={e => setProfesional(e.target.value)}>
+                <option value="">Selecciona un profesional</option>
+                {profesionales.map(p => (
+                    <option key={p.id} value={p.id}>{p.nombre}</option>
+                ))}
+            </select>
 
-            <CampoFormulario id="correo" etiqueta="Correo electrónico" tipo="email"
-                valor={formulario.correo} error={errores.correo} onChange={manejarCambio} />
+            <label htmlFor="servicio">Servicio</label>
+            <select id="servicio" required value={servicio}
+                disabled={cargandoCatalogo}
+                onChange={e => setServicio(e.target.value)}>
+                <option value="">Selecciona un servicio</option>
+                {servicios.filter(s => s.tipo === "Consulta").map(s => (
+                    <option key={s.id} value={s.idBD}>{s.titulo}</option>
+                ))}
+            </select>
 
-            <CampoFormulario id="telefono" etiqueta="Teléfono de contacto" tipo="tel"
-                valor={formulario.telefono} error={errores.telefono} onChange={manejarCambio} />
+            <label htmlFor="fecha">Fecha</label>
+            <input id="fecha" type="date" required min={fechaChile()}
+                value={fecha} onChange={e => setFecha(e.target.value)} />
 
-            <CampoFormulario id="nutricionista" etiqueta="Nutricionista preferido" tipo="select"
-                opciones={opcionesNutricionista}
-                valor={formulario.nutricionista} error={errores.nutricionista} onChange={manejarCambio} />
+            <label htmlFor="hora">Horario disponible</label>
+            <select id="hora" required value={hora}
+                disabled={cargandoHoras}
+                onChange={e => setHora(e.target.value)}>
+                <option value="">
+                    {cargandoHoras ? "Consultando..." : "Selecciona una hora"}
+                </option>
+                {horarios.map(h => <option key={h}>{h}</option>)}
+            </select>
 
-            <CampoFormulario id="fecha" etiqueta="Fecha preferida" tipo="date" min={fechaHoy()}
-                valor={formulario.fecha} error={errores.fecha} onChange={manejarCambio} />
+            <label htmlFor="motivo">Motivo de consulta</label>
+            <textarea id="motivo" required minLength={10} maxLength={1000}
+                value={motivo} onChange={e => setMotivo(e.target.value)} />
 
-            <CampoFormulario id="motivo" etiqueta="Motivo de la consulta" tipo="textarea"
-                valor={formulario.motivo} error={errores.motivo} onChange={manejarCambio} />
+            <Boton tipo="submit" disabled={enviando || cargandoHoras}>
+                {enviando ? "Reservando..." : "Reservar hora"}
+            </Boton>
 
-            <Boton tipo="submit">Solicitar hora</Boton>
-            <Boton className="btn-limpiar" onClick={manejarLimpiar}>Limpiar formulario</Boton>
+            {comprobante && (
+                <section>
+                    <h2>Comprobante de reserva</h2>
+                    <p>Número de cita: {comprobante.id}</p>
+                    <p>Fecha: {String(comprobante.fecha_hora).replace("T", " ").slice(0, 16)}</p>
+                    <p>Estado: {comprobante.estado}</p>
+                    <Boton to="/panel">Consultar mis citas</Boton>
+                </section>
+            )}
         </form>
     );
 }

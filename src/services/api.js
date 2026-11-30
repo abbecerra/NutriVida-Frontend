@@ -4,6 +4,7 @@ const baseURL = import.meta.env.VITE_API_URL || "/api/v1";
 
 const api = axios.create({
     baseURL,
+    timeout: 10000,
     headers: {
         "Content-Type": "application/json",
     },
@@ -11,17 +12,17 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
     try {
-        const sesionRaw = localStorage.getItem("nutrivida-sesion");
-        if (sesionRaw) {
-            const sesion = JSON.parse(sesionRaw);
-            if (sesion?.token) {
-                config.headers.Authorization = `Bearer ${sesion.token}`;
-            }
+        const sesion = JSON.parse(
+            localStorage.getItem("nutrivida-sesion")
+        );
+
+        if (sesion?.token) {
+            config.headers.Authorization = `Bearer ${sesion.token}`;
         }
     } catch {
-
-        
+        localStorage.removeItem("nutrivida-sesion");
     }
+
     return config;
 });
 
