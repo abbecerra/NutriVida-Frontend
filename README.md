@@ -1,35 +1,136 @@
-# NutriVida — Frontend (React + Vite)
+# NutriVida — Frontend
 
-Proyecto de la Clínica Nutricional NutriVida. Entrega EP3 de Desarrollo Full Stack 2.
+Examen Final Transversal (EFT)
+Desarrollo Full Stack II — DSY1104
+Duoc UC — Sección 003D
+Forma D: Clínica Nutricional NutriVida
 
-## Equipo
-Matías Lazo Núñez · Esteban Alonso Toloza Araneda · Abraham Becerra Muñoz.
+## Integrantes
 
-## Tecnologías y funcionamiento
-React 19, Vite, Axios, React Router, React Bootstrap y Bootstrap. `src/App.jsx` define rutas públicas y protegidas; `src/context/AuthContext.jsx` gestiona token y usuario en `localStorage` y consulta `/api/v1/auth/perfil` tras recargar. `src/services/api.js` centraliza las peticiones HTTP con Axios, y `src/services/usuarioService.js` junto a `src/components/organisms/GestionUsuarios.jsx` implementan la gestión (CRUD) de usuarios en el panel.
+- Matías Lazo Núñez
+- Esteban Alonso Toloza Araneda
+- Abraham Becerra Muñoz
 
-## Backend asociado
-**Repositorio público del backend:** https://github.com/abbecerra/NutriVida-Backend  
-**Repositorio conjunto de origen:** https://github.com/matias-nu/NutriVida.P2
+## Descripción
 
-Swagger del backend, según IP elástica informada por el equipo: http://54.243.53.206:3001/api-docs/
+NutriVida es una aplicación web para la gestión
+de una clínica nutricional, que permite administrar
+servicios, reservar citas y realizar seguimiento
+nutricional de los pacientes.
 
-## Instalación local
-1. Tener Node.js y npm instalados.
-2. Ejecutar `npm ci` en la raíz del proyecto.
-3. Tener el backend en ejecución en `127.0.0.1:3001` (o configurar `VITE_API_URL` si corresponde).
-4. Ejecutar `npm run dev` y abrir la dirección que indique Vite.
+## Tecnologías
 
-El proxy de `vite.config.js` dirige `/api` hacia `http://127.0.0.1:3001`. En un despliegue público, el proxy debe estar disponible o configurarse un servidor equivalente.
+- React 19 y Vite.
+- JavaScript, HTML y CSS.
+- Bootstrap y React Bootstrap.
+- React Router.
+- Axios.
+- Vitest y Testing Library.
+- Git y GitHub.
+
+## Arquitectura
+
+El frontend utiliza componentes reutilizables
+organizados mediante Atomic Design.
+
+- src/components: componentes de interfaz.
+- src/pages: páginas de la aplicación.
+- src/context: gestión del estado compartido.
+- src/services: comunicación con la API REST.
+- src/utils: funciones auxiliares y validaciones.
+- src/App.jsx: navegación y rutas.
+
+Axios centraliza las solicitudes HTTP y la
+incorporación del token de autenticación.
+
+## Funcionalidades públicas
+
+- Inicio y presentación de la clínica.
+- Catálogo de servicios y planes nutricionales.
+- Búsqueda y filtros.
+- Blog.
+- Contacto y mapa interactivo.
+- Inicio de sesión.
+- Diseño responsivo.
+
+## Roles y funcionalidades
+
+### Administrador
+
+- Gestión de usuarios y roles.
+- Gestión de servicios, planes y categorías.
+- Reportes administrativos.
+
+### Nutricionista
+
+- Consulta de agenda.
+- Confirmación y gestión de citas.
+- Registro de fichas clínicas.
+- Mediciones antropométricas.
+- Creación de planes alimentarios.
+
+### Paciente
+
+- Gestión del perfil.
+- Reserva y consulta de citas.
+- Cancelación y reprogramación.
+- Comprobantes y recordatorios.
+- Consulta de mediciones y evolución nutricional.
+- Consulta de planes alimentarios.
+
+## Instalación
+
+Clonar el repositorio:
+
+    git clone https://github.com/abbecerra/NutriVida-Frontend.git
+    cd NutriVida-Frontend
+    npm ci
+
+Iniciar previamente el backend en el puerto 3001.
+
+Ejecutar:
+
+    npm run dev
+
+Abrir la dirección indicada por Vite.
+
+El proxy de Vite dirige las solicitudes /api
+hacia http://127.0.0.1:3001.
 
 ## Scripts
-- `npm run dev`: servidor Vite.
-- `npm run build`: compilar (`dist/`).
-- `npm test`: tests de componentes.
-- `npm run test:coverage`: cobertura.
 
-## Pantallas y permisos
-Públicas: inicio, servicios, detalle, agenda, contacto y login. Sesión iniciada: `/panel` (incluye gestión de usuarios mediante `GestionUsuarios.jsx`).
+- npm run dev: servidor de desarrollo.
+- npm run build: compilación de producción.
+- npm run preview: vista previa de la compilación.
+- npm test: ejecución de pruebas unitarias.
+- npm run test:watch: pruebas en modo observación.
+- npm run test:coverage: informe de cobertura.
 
-## Evidencia y seguridad
-Base tomada desde `NutriVida.P2`, integrada con Axios y CRUD de usuarios, con compilación verificada mediante `npm run build`. No incluir credenciales ni tokens en GitHub.
+## Pruebas
+
+Se utiliza Vitest para ejecutar pruebas unitarias
+de validaciones y lógica del frontend.
+
+La cobertura puede consultarse mediante:
+
+    npm run test:coverage
+
+## Seguridad
+
+La aplicación utiliza JWT, persistencia de sesión,
+rutas protegidas y autorización por roles.
+Las solicitudes se validan también en el backend.
+
+## Enlaces
+
+Repositorio frontend:
+https://github.com/abbecerra/NutriVida-Frontend
+
+Repositorio backend:
+https://github.com/abbecerra/NutriVida-Backend
+
+Repositorio de origen:
+https://github.com/matias-nu/NutriVida.P2
+
+Swagger:
+http://54.243.53.206:3001/api-docs/
