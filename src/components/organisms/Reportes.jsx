@@ -44,7 +44,7 @@ function Reportes() {
                             <strong>{total}</strong>
                         </article>
 
-                        {["Pendiente","Confirmada","Completada","Cancelada"]
+                        {["Pendiente","Confirmada","Completada","Cancelada","Inasistencia"]
                             .map(estado => (
                                 <article className="catalogo-card" key={estado}>
                                     <h3>{estado}</h3>

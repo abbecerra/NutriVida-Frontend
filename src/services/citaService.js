@@ -4,9 +4,9 @@ export async function listarNutricionistas() {
     return (await api.get("/nutricionistas")).data;
 }
 
-export async function listarHorarios(id, fecha) {
+export async function listarHorarios(id, fecha, servicio_id) {
     const { data } = await api.get(`/nutricionistas/${id}/horarios`, {
-        params: { fecha }
+        params: { fecha, servicio_id }
     });
     return data.horarios;
 }

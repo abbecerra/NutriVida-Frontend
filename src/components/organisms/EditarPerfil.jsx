@@ -1,8 +1,10 @@
+import {useAuth} from "../../context/AuthContext.jsx";
 import { useEffect, useState } from "react";
 import api from "../../services/api.js";
 import Boton from "../atoms/Boton.jsx";
 
 function EditarPerfil() {
+    const {actualizarUsuario}=useAuth();
     const [datos, setDatos] = useState(null);
     const [mensaje, setMensaje] = useState("");
     const [ocupado, setOcupado] = useState(false);
@@ -20,7 +22,8 @@ function EditarPerfil() {
         try {
             const { data } = await api.put("/perfil", datos);
             setDatos(data);
-            setMensaje("Perfil actualizado. Recarga para actualizar el encabezado.");
+            actualizarUsuario(data);
+            setMensaje("Perfil actualizado.");
         } catch (err) {
             setMensaje(err.response?.data?.mensaje || "Error al actualizar.");
         } finally {

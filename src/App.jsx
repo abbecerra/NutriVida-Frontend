@@ -1,3 +1,4 @@
+import Blog from "./pages/Blog.jsx";
 import { Routes, Route } from "react-router-dom";
 import LayoutPrincipal from "./components/templates/LayoutPrincipal.jsx";
 import RutaProtegida from "./components/templates/RutaProtegida.jsx";
@@ -21,6 +22,8 @@ function App() {
                 <Route path="/nosotros" element={<Nosotros />} />
                 <Route path="/servicios" element={<Servicios />} />
                 <Route path="/servicios/:id" element={<DetalleServicio />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:id" element={<Blog />} />
                 <Route path="/agenda" element={<Agenda />} />
                 <Route path="/contacto" element={<Contacto />} />
                 <Route path="/login" element={<Login />} />

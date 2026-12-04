@@ -6,8 +6,7 @@ function Agenda() {
             <section>
                 <h1>Agenda tu hora</h1>
                 <p>
-                    Completa el formulario y nuestra secretaría confirmará el
-                    horario disponible según el profesional que elijas.
+                    Selecciona un profesional, servicio y horario disponible.
                 </p>
             </section>
 

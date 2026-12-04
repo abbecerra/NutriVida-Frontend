@@ -1,3 +1,4 @@
+import api from "../../services/api.js";
 import { useState } from "react";
 import CampoFormulario from "../molecules/CampoFormulario.jsx";
 import Boton from "../atoms/Boton.jsx";
@@ -21,7 +22,7 @@ function FormContacto() {
         setFormulario({ ...formulario, [name]: value });
     }
 
-    function manejarEnvio(evento) {
+    async function manejarEnvio(evento) {
         evento.preventDefault();
 
         const nuevosErrores = {
@@ -35,8 +36,7 @@ function FormContacto() {
         setErrores(nuevosErrores);
 
         if (sinErrores(nuevosErrores)) {
-            setAviso({ texto: "¡Mensaje enviado! Te responderemos a la brevedad.", exito: true });
-            setFormulario(formularioVacio);
+            try { await api.post("/contacto", formulario); setAviso({texto:"Mensaje registrado correctamente.",exito:true}); setFormulario(formularioVacio); } catch { setAviso({texto:"No se pudo registrar el mensaje.",exito:false}); }
         } else {
             setAviso({ texto: "Revisa los campos marcados en rojo.", exito: false });
         }

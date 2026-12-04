@@ -61,9 +61,10 @@ function GestionCitas() {
                         <p>Paciente: {cita.paciente_nombre}</p>
                         <p>Profesional: {cita.nutricionista_nombre}</p>
                         <p>Fecha: {cita.fecha_hora.replace("T", " ").slice(0, 16)}</p>
+                        <Boton onClick={() => { const blob = new Blob([`NutriVida - Comprobante ${cita.id}\n${cita.servicio_nombre}\n${cita.fecha_hora}\n${cita.estado}`], {type:"text/plain"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=`cita-${cita.id}.txt`; a.click(); URL.revokeObjectURL(url); }}>Descargar comprobante</Boton>
                         <p>Estado: <strong>{cita.estado}</strong></p>
 
-                        {!["Cancelada", "Completada"].includes(cita.estado) && (
+                        {!["Cancelada", "Completada", "Inasistencia"].includes(cita.estado) && (
                             <>
                                 {usuario.rol === "Paciente" &&
                                     <ReprogramarCita
@@ -77,6 +78,7 @@ function GestionCitas() {
                                                 Confirmar
                                             </Boton>}
 
+                                        <Boton disabled={procesando === cita.id} onClick={() => modificar(cita.id, "Inasistencia")}>Registrar inasistencia</Boton>
                                         {cita.estado === "Confirmada" &&
                                             <Boton disabled={procesando === cita.id}
                                                 onClick={() => modificar(cita.id, "Completada")}>

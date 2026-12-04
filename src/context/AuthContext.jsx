@@ -82,6 +82,11 @@ export function AuthProvider({ children }) {
         };
     }, []);
 
+    useEffect(() => {
+        const salir = () => cerrarSesion();
+        window.addEventListener('nutrivida-expirada', salir);
+        return () => window.removeEventListener('nutrivida-expirada', salir);
+    }, []);
     async function iniciarSesion(correo, clave) {
         setError("");
 
@@ -120,6 +125,7 @@ export function AuthProvider({ children }) {
                 usuario,
                 token: sesion?.token ?? null,
                 iniciarSesion,
+                actualizarUsuario: datos => guardarSesion({...sesion, usuario: datos}),
                 cerrarSesion,
                 cargando,
                 error,

@@ -1,3 +1,4 @@
+import Extras from "../components/organisms/Extras.jsx";
 import Reportes from "../components/organisms/Reportes.jsx";
 import ModuloClinico from "../components/organisms/ModuloClinico.jsx";
 import EditarPerfil from "../components/organisms/EditarPerfil.jsx";
@@ -23,6 +24,7 @@ function Panel() {
             
             <EditarPerfil />
             <GestionCitas />
+            <Extras />
             {["Administrador", "Nutricionista"].includes(usuario.rol) &&
                 <Reportes />}
             {["Paciente", "Nutricionista"].includes(usuario.rol) &&

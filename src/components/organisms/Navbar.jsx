@@ -41,6 +41,7 @@ function Navbar() {
                     <li><NavLink to="/nosotros">Nosotros</NavLink></li>
                     <li><NavLink to="/servicios">Servicios</NavLink></li>
                     <li><NavLink to="/agenda">Agenda</NavLink></li>
+                    <li><NavLink to="/blog">Blog</NavLink></li>
                     <li><NavLink to="/contacto">Contacto</NavLink></li>
 
                     {/* Lo que se muestra depende de si hay sesión iniciada */}

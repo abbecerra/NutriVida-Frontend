@@ -47,7 +47,7 @@ function FormAgenda() {
         if (profesional && fecha) {
             setCargandoHoras(true);
 
-            citas.listarHorarios(profesional, fecha)
+            citas.listarHorarios(profesional, fecha, servicio)
                 .then(data => {
                     if (activo) setHorarios(data);
                 })
@@ -60,7 +60,7 @@ function FormAgenda() {
         }
 
         return () => { activo = false; };
-    }, [profesional, fecha]);
+    }, [profesional, fecha, servicio]);
 
     async function reservar(e) {
         e.preventDefault();

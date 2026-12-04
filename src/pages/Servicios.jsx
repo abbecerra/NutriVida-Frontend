@@ -1,14 +1,18 @@
-import { useState } from "react";
+import api from "../services/api.js";
+import { useEffect, useState } from "react";
 import Boton from "../components/atoms/Boton.jsx";
 import { useServicios } from "../context/ServiciosContext.jsx";
 
 function Servicios() {
     const { servicios, cargando, error, recargar } = useServicios();
     const [busqueda, setBusqueda] = useState("");
+    const [categorias,setCategorias]=useState([]);
+    const [categoria,setCategoria]=useState("");
+    useEffect(()=>{api.get("/categorias").then(r=>setCategorias(r.data)).catch(()=>{})},[]);
     const [tipo, setTipo] = useState("");
 
     const filtrados = servicios.filter(s =>
-        (!tipo || s.tipo === tipo) &&
+        (!tipo || s.tipo === tipo) && (!categoria || String(s.categoria_id)===categoria) &&
         `${s.titulo} ${s.descripcion}`
             .toLowerCase()
             .includes(busqueda.toLowerCase())
@@ -32,6 +36,7 @@ function Servicios() {
                 <option value="Plan nutricional">Planes</option>
             </select>
 
+            <label>Categoría<select value={categoria} onChange={e=>setCategoria(e.target.value)}><option value="">Todas</option>{categorias.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
             {cargando && <p role="status">Cargando catálogo...</p>}
             {error && (
                 <>

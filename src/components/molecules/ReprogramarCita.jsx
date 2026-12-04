@@ -24,7 +24,7 @@ function ReprogramarCita({ cita, recargar }) {
         if (fecha) {
             setCargando(true);
 
-            listarHorarios(cita.nutricionista_id, fecha)
+            listarHorarios(cita.nutricionista_id, fecha, cita.servicio_id)
                 .then(h => {
                     if (vigente) setHorarios(h);
                 })

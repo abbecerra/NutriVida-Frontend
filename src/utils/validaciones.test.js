@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';
+import {validarCorreo,validarTelefono,validarRequerido,validarLargoMinimo,sinErrores} from './validaciones';
+describe('Validaciones',()=>{it('correo válido',()=>expect(validarCorreo('a@b.cl')).toBe(''));it('correo inválido',()=>expect(validarCorreo('abc')).not.toBe(''));it('teléfono válido',()=>expect(validarTelefono('+56912345678')).toBe(''));it('teléfono inválido',()=>expect(validarTelefono('abc')).not.toBe(''));it('requerido',()=>expect(validarRequerido(' ','Error')).toBe('Error'));it('largo mínimo',()=>expect(validarLargoMinimo('abc',4,'Error')).toBe('Error'));it('sin errores',()=>expect(sinErrores({a:'',b:''})).toBe(true));it('con errores',()=>expect(sinErrores({a:'Error'})).toBe(false))});

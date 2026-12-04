@@ -1,0 +1,9 @@
+import {useEffect,useState} from "react";
+import api from "../../services/api.js";
+import {useAuth} from "../../context/AuthContext.jsx";
+import Boton from "../atoms/Boton.jsx";
+export default function Extras(){const {usuario}=useAuth();const admin=usuario.rol==="Administrador";const [lista,setLista]=useState([]),[nombre,setNombre]=useState(""),[id,setId]=useState(null),[error,setError]=useState(""),[ocupado,setOcupado]=useState(false);const ruta=admin?"/categorias":"/recordatorios";
+async function cargar(){try{setLista((await api.get(ruta)).data)}catch(e){setError(e.response?.data?.mensaje||"Error al cargar")}}
+useEffect(()=>{cargar();if(!admin){const t=setInterval(cargar,60000);return()=>clearInterval(t)}},[ruta]);
+async function operar(fn){setOcupado(true);setError("");try{await fn();await cargar()}catch(e){setError(e.response?.data?.mensaje||"Error al guardar")}finally{setOcupado(false)}}
+return <section><h2>{admin?"Categorías":"Recordatorios de próximas citas"}</h2>{error&&<p role="alert">{error}</p>}{admin&&<form onSubmit={e=>{e.preventDefault();operar(async()=>{await (id?api.put(`${ruta}/${id}`,{nombre}):api.post(ruta,{nombre}));setNombre("");setId(null)})}}><label>Nombre<input required maxLength={100} value={nombre} onChange={e=>setNombre(e.target.value)}/></label><Boton tipo="submit" disabled={ocupado}>{id?"Actualizar":"Crear"}</Boton></form>}{!lista.length&&<p>Sin registros.</p>}{lista.map(r=><article className="catalogo-card" key={r.id}>{admin?<><h3>{r.nombre}</h3><Boton disabled={ocupado} onClick={()=>{setId(r.id);setNombre(r.nombre)}}>Editar</Boton><Boton disabled={ocupado} onClick={()=>{if(confirm("¿Desactivar categoría?"))operar(()=>api.delete(`${ruta}/${r.id}`))}}>Desactivar</Boton></>:<><p>{r.servicio} — {String(r.fecha_hora).replace("T"," ").slice(0,16)}</p>{r.leido?<p>Leído</p>:<Boton disabled={ocupado} onClick={()=>operar(()=>api.patch(`${ruta}/${r.id}`))}>Marcar leído</Boton>}</>}</article>)}</section>}

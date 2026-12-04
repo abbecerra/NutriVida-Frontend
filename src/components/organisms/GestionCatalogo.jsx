@@ -1,4 +1,5 @@
-import { useState } from "react";
+import api from "../../services/api.js";
+import { useEffect, useState } from "react";
 import { useServicios } from "../../context/ServiciosContext.jsx";
 import Boton from "../atoms/Boton.jsx";
 
@@ -6,12 +7,14 @@ const inicial = {
     nombre: "",
     descripcion: "",
     precio: "",
-    duracion: ""
+    duracion: "", categoria_id: ""
 };
 
 function GestionCatalogo() {
     const { servicios, crear, actualizar, eliminar, cargando, error: errorCarga } = useServicios();
 
+    const [categorias,setCategorias]=useState([]);
+    useEffect(()=>{api.get("/categorias").then(r=>setCategorias(r.data)).catch(()=>setMensaje("Error al cargar categorías"))},[]);
     const [tipo, setTipo] = useState("servicios");
     const [form, setForm] = useState(inicial);
     const [editando, setEditando] = useState(null);
@@ -30,7 +33,7 @@ function GestionCatalogo() {
             nombre: s.titulo,
             descripcion: s.descripcion,
             precio: s.precio,
-            duracion: s.duracion_minutos || s.duracion_dias
+            duracion: s.duracion_minutos || s.duracion_dias, categoria_id: s.categoria_id || ""
         });
         setMensaje("");
     }
@@ -52,6 +55,7 @@ function GestionCatalogo() {
             nombre: form.nombre.trim(),
             descripcion: form.descripcion.trim(),
             precio: Number(form.precio),
+            categoria_id: form.categoria_id ? Number(form.categoria_id) : null,
             [tipo === "planes" ? "duracion_dias" : "duracion_minutos"]:
                 Number(form.duracion)
         };
@@ -104,7 +108,8 @@ function GestionCatalogo() {
                     <option value="planes">Plan nutricional</option>
                 </select>
 
-                {Object.entries(form).map(([campo, valor]) => (
+                <label>Categoría<select value={form.categoria_id} onChange={e=>setForm(f=>({...f,categoria_id:e.target.value}))}><option value="">Sin categoría</option>{categorias.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
+                {Object.entries(form).filter(([c])=>c!=="categoria_id").map(([campo, valor]) => (
                     <label key={campo}>
                         {campo === "duracion"
                             ? `Duración (${tipo === "planes" ? "días" : "minutos"})`

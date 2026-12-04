@@ -26,4 +26,5 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+api.interceptors.response.use(r=>r,e=>{if(e.response?.status===401 && !e.config?.url?.includes('/auth/login')) {localStorage.removeItem('nutrivida-sesion');window.dispatchEvent(new Event('nutrivida-expirada'));}return Promise.reject(e);});
 export default api;
